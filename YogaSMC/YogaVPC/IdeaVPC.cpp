@@ -34,7 +34,6 @@ bool IdeaVPC::initVPC() {
     setProperty(VPCPrompt, config, 32);
 
     OSDictionary *capabilities = OSDictionary::withCapacity(6);
-    OSString *value;
 
     setPropertyBoolean(capabilities, "Bluetooth", (config >> CFG_BT_BIT) & 0x1);
     setPropertyBoolean(capabilities, "3G", (config >> CFG_3G_BIT) & 0x1);
@@ -425,9 +424,7 @@ bool IdeaVPC::updateBatteryID(OSDictionary *bat0, OSDictionary *bat1) {
         return false;
     }
 
-    OSString *value;
     char batString[20];
-
     UInt16 cycle;
     cycle = extractBatteryCycle(data->getObject(0));
     if (cycle != 0xffff) {
@@ -509,7 +506,7 @@ bool IdeaVPC::updateBatteryInfo(OSDictionary *bat0, OSDictionary *bat1) {
 #ifdef DEBUG
     setProperty("raw battery Info", data);
 #endif
-    OSString *value;
+
     const UInt16 * bdata = reinterpret_cast<const UInt16 *>(data->getBytesNoCopy());
     // B1TM
     if (bdata[7] != 0) {

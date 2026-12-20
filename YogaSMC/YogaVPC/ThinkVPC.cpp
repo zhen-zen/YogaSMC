@@ -49,7 +49,6 @@ bool ThinkVPC::updateConservation(const char * method, OSDictionary *bat, bool u
     if (update)
         DebugLog(updateSuccess, method, result);
 
-    OSNumber *value;
     setPropertyNumber(bat, method, result, 32);
 
     return true;
@@ -106,7 +105,6 @@ void ThinkVPC::getNotificationMask(UInt32 index, OSDictionary *KBDPresent) {
         return;
     }
 
-    OSNumber *value;
     switch (index) {
         case 1:
             setPropertyNumber(KBDPresent, "DHKN", result, 32);
@@ -153,7 +151,6 @@ bool ThinkVPC::initVPC() {
         return false;
     }
 
-    OSObject *value;
     KBDProperty = OSDictionary::withCapacity(1);
     DebugLog("HKEY interface version %x", version);
     setPropertyNumber(KBDProperty, "Version", version, 32);
@@ -227,7 +224,7 @@ bool ThinkVPC::updateAdaptiveKBD(int arg) {
     }
 
     AlwaysLog("%s %d %x", __func__, arg, result);
-    OSObject *value;
+
     switch (arg) {
         case 0:
         case 1:

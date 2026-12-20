@@ -492,7 +492,6 @@ void YogaVPC::initDYTC() {
     DYTCCap = BIT(DYTC_FUNCTION_STD) | BIT(DYTC_FUNCTION_CQL) | BIT(DYTC_FUNCTION_MMC);
 
     DYTCVersion = OSDictionary::withCapacity(3);
-    OSObject *value;
     setPropertyNumber(DYTCVersion, "Revision", result.query.rev, 4);
     setPropertyNumber(DYTCVersion, "SubRevision", (result.query.subrev_hi << 8) + result.query.subrev_lo, 12);
 
@@ -508,7 +507,6 @@ void YogaVPC::initDYTC() {
 
 bool YogaVPC::parseDYTC(DYTC_RESULT result) {
     OSDictionary *DYTCStatus = OSDictionary::withDictionary(DYTCVersion);
-    OSObject *value;
 
     bool lapmode = false;
 
