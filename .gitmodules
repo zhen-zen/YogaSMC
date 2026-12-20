@@ -1,0 +1,4 @@
+[submodule "YogaSMC/bmfparser"]
+	path = YogaSMC/bmfparser
+	url = https://github.com/zhen-zen/bmfparser.git
+	branch = main

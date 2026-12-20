@@ -19,11 +19,13 @@
  * and the-darkvoid's revision (https://github.com/the-darkvoid/macOS-IOElectrify/)
  */
 
-#include "bmfparser.hpp"
+#include "bmfparser/bmf_codec.hpp"
+#include "bmfparser/bmf_core.hpp"
+#include "bmf_iokit.hpp"
 #include "common.h"
+#include "wdg_parser.hpp"
 
 #include "WMI.h"
-#include <uuid/uuid.h>
 
 #define kWMIMethod      "_WDG"
 
@@ -33,70 +35,6 @@
 #define ACPIMethodName  "WM%s" // ACPI_WMI_METHOD, Arg0 = index, Arg1 = ID, Arg2 = input
 #define ACPIEventName   "WE%02X" // ACPI_WMI_EXPENSIVE, Arg0 = 0 to disable and 1 to enable
 #define ACPICollectName "WC%s" // Arg0 = 0 to disable and 1 to enable
-
-struct __attribute__((packed)) WMI_DATA
-{
-    uuid_t guid;
-    union {
-        char object_id[2];
-        struct {
-            unsigned char notify_id;
-            unsigned char reserved;
-        };
-    };
-    UInt8 instance_count;
-    UInt8 flags;
-};
-
-#define WMI_DATA_SIZE sizeof(WMI_DATA)
-
-extern "C" int ds_dec(void* pin,int lin, void* pout, int lout, int flg);
-
-// Convert UUID to little endian
-void le_uuid_dec(uuid_t *in, uuid_t *out)
-{
-    *(reinterpret_cast<uint32_t *>(out) + 0) = OSSwapInt32(*(reinterpret_cast<uint32_t *>(in) + 0));
-    *(reinterpret_cast<uint16_t *>(out) + 2) = OSSwapInt16(*(reinterpret_cast<uint16_t *>(in) + 2));
-    *(reinterpret_cast<uint16_t *>(out) + 3) = OSSwapInt16(*(reinterpret_cast<uint16_t *>(in) + 3));
-    *(reinterpret_cast<uint64_t *>(out) + 1) =            (*(reinterpret_cast<uint64_t *>(in) + 1));
-}
-
-// parseWMIFlags - Parse WMI flags to a string
-OSString * parseWMIFlags(UInt8 flags)
-{
-    char output[80];
-
-    memset(&output, 0, sizeof(output));
-
-    if (flags != 0)
-    {
-        if (flags & ACPI_WMI_EXPENSIVE)
-        {
-            strlcat(output, "ACPI_WMI_EXPENSIVE ", 80);
-        }
-        
-        if (flags & ACPI_WMI_METHOD)
-        {
-            strlcat(output, "ACPI_WMI_METHOD ", 80);
-        }
-        
-        if (flags & ACPI_WMI_STRING)
-        {
-            strlcat(output, "ACPI_WMI_STRING ", 80);
-        }
-        
-        if (flags & ACPI_WMI_EVENT)
-        {
-            strlcat(output, "ACPI_WMI_EVENT ", 80);
-        }
-    }
-    else
-    {
-        strlcat(output, "NONE ", 6);
-    }
-
-    return (OSString::withCString(output));
-}
 
 bool WMI::initialize()
 {
@@ -121,69 +59,41 @@ WMI::~WMI()
     OSSafeReleaseNULL(mEvent);
 }
 
-// Parse the _WDG method output for WMI data blocks
+// Parse the _WDG buffer and register each WMI_DATA entry into mData / mEvent.
 bool WMI::extractData()
 {
     OSObject *wdg;
-    OSData *data;
-
     if (mDevice->evaluateObject(kWMIMethod, &wdg) != kIOReturnSuccess) {
         AlwaysLog("Failed to evaluate ACPI object %s", kWMIMethod);
         return false;
     }
 
-    data = OSDynamicCast(OSData, wdg);
-
+    OSData *data = OSDynamicCast(OSData, wdg);
     if (!data) {
         AlwaysLog("%s did not return a data blob", kWMIMethod);
         wdg->release();
         return false;
     }
 
-    int count = data->getLength() / WMI_DATA_SIZE;
-
-    for (int i = 0; i < count; i++)
-        parseWDGEntry((struct WMI_DATA*)data->getBytesNoCopy(i * WMI_DATA_SIZE, WMI_DATA_SIZE));
+    const auto *entries = static_cast<const WMI_DATA *>(data->getBytesNoCopy());
+    int count = static_cast<int>(data->getLength() / WMI_DATA_SIZE);
+    for (int i = 0; i < count; i++) {
+        const WMI_DATA *block = &entries[i];
+        OSDictionary *dict = wdg_entry_to_dict(block);
+        if (block->flags & ACPI_WMI_EVENT) {
+            char notify_id_string[3];
+            snprintf(notify_id_string, 3, "%2x", block->notify_id);
+            mEvent->setObject(notify_id_string, dict);
+        }
+        OSString *guidStr = OSDynamicCast(OSString, dict->getObject(kWMIGuid));
+        if (guidStr) {
+            mData->setObject(guidStr, dict);
+        }
+        dict->release();
+    }
 
     data->release();
     return true;
-}
-
-// Parse WDG datablock into an OSArray
-void WMI::parseWDGEntry(struct WMI_DATA* block)
-{
-    char guid_string[37];
-    char notify_id_string[3];
-    char object_id_string[3];
-    OSDictionary *dict = OSDictionary::withCapacity(7);
-    OSObject *value;
-
-    uuid_t hostUUID;
-
-    le_uuid_dec(&block->guid, &hostUUID);
-    uuid_unparse_lower(hostUUID, guid_string);
-
-    setPropertyString(dict, kWMIGuid, guid_string);
-
-    if (block->flags & ACPI_WMI_EVENT) {
-        setPropertyNumber(dict, kWMINotifyId, block->notify_id, 8);
-        snprintf(notify_id_string, 3, "%2x", block->notify_id);
-        mEvent->setObject(notify_id_string, dict);
-    } else {
-        snprintf(object_id_string, 3, "%c%c", block->object_id[0], block->object_id[1]);
-        setPropertyString(dict, kWMIObjectId, object_id_string);
-    }
-
-    setPropertyNumber(dict, kWMIInstanceCount, block->instance_count, 8);
-    setPropertyNumber(dict, kWMIFlags, block->flags, 8);
-    value = parseWMIFlags(block->flags);
-    dict->setObject(kWMIFlagsText, value);
-    value->release();
-#ifdef DEBUG
-    setPropertyBytes(dict, "raw", block, WMI_DATA_SIZE);
-#endif
-    mData->setObject(guid_string, dict);
-    dict->release();
 }
 
 OSDictionary* WMI::getMethod(const char * guid, UInt8 flg, bool mute)
@@ -337,48 +247,117 @@ bool WMI::parseBMF()
         return false;
     }
 
-    OSData *data;
-    if (!(data = OSDynamicCast(OSData, bmf))) {
+    OSData *data = OSDynamicCast(OSData, bmf);
+    if (!data) {
         AlwaysLog("BMF not a data blob");
+        OSSafeReleaseNULL(bmf);
         return false;
     }
 
-    uint32_t len = data->getLength();
-    if (len <= 16) {
-        AlwaysLog("BMF too short");
-        return false;
-    }
-
-    uint32_t *pin = (uint32_t *)(data->getBytesNoCopy());
-    if (pin[0] != 0x424D4F46 || pin[1] != 0x01 || pin[2] != len-16) {
-        AlwaysLog("BMF format invalid");
-        return false;
-    }
+    const auto *raw = static_cast<const uint8_t *>(data->getBytesNoCopy());
+    const size_t rawLen = data->getLength();
 
 #ifdef DEBUG
-    mDevice->setProperty("BMF size", data->getLength(), sizeof(unsigned int)*8);
+    mDevice->setProperty("BMF size", data->getLength(), sizeof(unsigned int) * 8);
 #endif
-    uint32_t size = pin[3];
-    char *pout = new char[size];
-    if (ds_dec((char *)pin+16, len-16, pout, size, 0) != size) {
-        AlwaysLog("BMF Decompress failed");
-        return false;
-    }
-    pin = nullptr;
-#ifdef DEBUG
-    mDevice->setProperty("MOF size", size, sizeof(uint32_t)*8);
-#endif
-    MOF mof(pout, size, mData, iname);
-    mDevice->removeProperty("MOF");
 
-    OSObject *result = mof.parse_bmf();
-    mDevice->setProperty("MOF", result);
-    if (!mof.parsed)
+    BmfHeaderInfo info {};
+    BmfStatus st = bmf_probe(raw, rawLen, &info);
+    if (st != BmfStatus::Ok) {
+        AlwaysLog("BMF probe failed: %s", bmf_status_str(st));
+        mDevice->removeProperty("MOF");
         mDevice->setProperty("BMF data", data);
-    OSSafeReleaseNULL(result);
-    OSSafeReleaseNULL(data);
+        OSSafeReleaseNULL(data);
+        return false;
+    }
 
-    delete[] pout;
+    uint8_t *decompressed = static_cast<uint8_t *>(IOMalloc(info.decompressed_size));
+    if (!decompressed) {
+        AlwaysLog("BMF out of memory (%u bytes)", info.decompressed_size);
+        mDevice->removeProperty("MOF");
+        mDevice->setProperty("BMF data", data);
+        OSSafeReleaseNULL(data);
+        return false;
+    }
+
+    size_t decLen = 0;
+    st = bmf_decompress_into(raw, rawLen, decompressed, info.decompressed_size, &decLen);
+    if (st != BmfStatus::Ok) {
+        AlwaysLog("BMF decompress failed: %s", bmf_status_str(st));
+        IOFree(decompressed, info.decompressed_size);
+        mDevice->removeProperty("MOF");
+        mDevice->setProperty("BMF data", data);
+        OSSafeReleaseNULL(data);
+        return false;
+    }
+
+#ifdef DEBUG
+    mDevice->setProperty("MOF size", static_cast<uint32_t>(decLen), 32);
+#endif
+
+    BmfArena arena {};
+    // 4 KiB total chunk size stays inside kalloc.4096 on all macOS versions (10.9+).
+    bmf_arena_init(&arena, bmf_iokit_allocator(), 2u * 1024u * 1024u, 4096u);
+
+    BmfDocument doc {};
+    BmfParseResult res = bmf_parse(decompressed, decLen, &arena, &doc);
+    if (res.status != BmfStatus::Ok) {
+        AlwaysLog("BMF parse failed at offset %u: %s (%s)",
+                  res.error_offset, bmf_status_str(res.status),
+                  res.error_msg ? res.error_msg : "");
+        bmf_arena_destroy(&arena);
+        IOFree(decompressed, info.decompressed_size);
+        mDevice->removeProperty("MOF");
+        mDevice->setProperty("BMF data", data);
+        OSSafeReleaseNULL(data);
+        return false;
+    }
+
+    OSDictionary *root = bmf_to_osdictionary(doc);
+    bmf_arena_destroy(&arena);
+    IOFree(decompressed, info.decompressed_size);
+
+    if (!root) {
+        AlwaysLog("BMF IOKit conversion failed");
+        mDevice->removeProperty("MOF");
+        mDevice->setProperty("BMF data", data);
+        OSSafeReleaseNULL(data);
+        return false;
+    }
+
+    if (mData) {
+        if (OSDynamicCast(OSDictionary, mData->getObject(BMF_DATA_WMI_BUFFER)))
+            setPropertyString(root, "MOF", "Base");
+        else
+            DebugLog("MOF GUID not found %s", BMF_DATA_WMI_BUFFER);
+        setPropertyString(root, "WDG", BMF_DATA_WMI_BUFFER);
+
+        OSCollectionIterator *iter = OSCollectionIterator::withCollection(root);
+        if (iter) {
+            while (OSObject *keyObj = iter->getNextObject()) {
+                OSString *key = OSDynamicCast(OSString, keyObj);
+                OSDictionary *classDict = key ? OSDynamicCast(OSDictionary, root->getObject(key)) : nullptr;
+                if (!classDict)
+                    continue;
+                OSString *guid = OSDynamicCast(OSString, classDict->getObject("GUID"));
+                if (!guid)
+                    continue;
+                const char *guidStr = guid->getCStringNoCopy();
+                OSDictionary *entry = OSDynamicCast(OSDictionary, mData->getObject(guidStr));
+                if (entry)
+                    entry->setObject("MOF", classDict);
+                else
+                    DebugLog("GUID %s not found in _WDG", guidStr);
+                setPropertyString(classDict, "WDG", guidStr);
+            }
+            iter->release();
+        }
+    }
+
+    mDevice->removeProperty("MOF");
+    mDevice->setProperty("MOF", root);
+    OSSafeReleaseNULL(root);
+    OSSafeReleaseNULL(data);
     return true;
 }
 

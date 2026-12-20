@@ -20,28 +20,13 @@
 #ifndef WMI_h
 #define WMI_h
 
+#include "wdg_parser.hpp"  // ACPI_WMI_* flags, kWMI* keys, WMI_DATA, wdg_entry_to_dict
+
 #include <IOKit/acpi/IOACPIPlatformDevice.h>
 
-#define kWMIGuid "guid"
-#define kWMIObjectId "object-id"
-#define kWMINotifyId "notify-id"
-#define kWMIInstanceCount "instance-count"
-#define kWMIFlags "flags"
-#define kWMIFlagsText "flags-text"
+// kWMI* property keys and ACPI_WMI_* flags are defined in wdg_parser.hpp
 
 #define TBT_WMI_GUID  "86ccfd48-205e-4a77-9c48-2021cbede341"
-
-/*
- * If the GUID data block is marked as expensive, we must enable and
- * explicitily disable data collection.
- */
-
-enum {
-    ACPI_WMI_EXPENSIVE = 0x1,
-    ACPI_WMI_METHOD    = 0x2,
-    ACPI_WMI_STRING    = 0x4,
-    ACPI_WMI_EVENT     = 0x8
-};
 
 class WMI
 {
@@ -77,7 +62,6 @@ private:
     OSDictionary* getMethod(const char * guid, UInt8 flg = 0, bool mute = false);
 
     bool extractData();
-    void parseWDGEntry(struct WMI_DATA * block);
 
     bool parseBMF();
 };
