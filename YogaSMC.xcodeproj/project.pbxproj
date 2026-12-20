@@ -18,8 +18,7 @@
 		6F05D7EB252E362A00471F57 /* YogaSMCUserClient.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6F05D7E0252E35A000471F57 /* YogaSMCUserClient.cpp */; };
 		6F08ACE824746B8B00681A63 /* YogaWMI.hpp in Headers */ = {isa = PBXBuildFile; fileRef = 6F08ACE724746B8B00681A63 /* YogaWMI.hpp */; };
 		6F08ACEA24746B8B00681A63 /* YogaWMI.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6F08ACE924746B8B00681A63 /* YogaWMI.cpp */; };
-		6F5DA5222FCA58C300346DA2 /* wdg_parser.hpp in Headers */ = {isa = PBXBuildFile; fileRef = 6F5DA5212FCA58C300346DA2 /* wdg_parser.hpp */; };
-		6F5DA5232FCA58C300346DA2 /* wdg_parser.hpp in Headers */ = {isa = PBXBuildFile; fileRef = 6F5DA5212FCA58C300346DA2 /* wdg_parser.hpp */; };
+		6F09A34A2FCA162F0026709F /* bmfdump_main.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AAF001002600000000000002 /* bmfdump_main.cpp */; };
 		BBF001002600000000000021 /* bmf_iokit.hpp in Headers */ = {isa = PBXBuildFile; fileRef = BBF001002600000000000001 /* bmf_iokit.hpp */; };
 		BBF001002600000000000022 /* bmf_codec.hpp in Headers */ = {isa = PBXBuildFile; fileRef = BBF001002600000000000003 /* bmf_codec.hpp */; };
 		BBF001002600000000000023 /* bmf_core.hpp in Headers */ = {isa = PBXBuildFile; fileRef = BBF001002600000000000004 /* bmf_core.hpp */; };
@@ -32,6 +31,11 @@
 		BBF001002600000000000034 /* bmf_iokit.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BBF001002600000000000002 /* bmf_iokit.cpp */; };
 		BBF001002600000000000035 /* bmf_codec.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BBF001002600000000000006 /* bmf_codec.cpp */; };
 		BBF001002600000000000036 /* bmf_core.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BBF001002600000000000007 /* bmf_core.cpp */; };
+		BBF001002600000000000041 /* bmf_codec.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BBF001002600000000000006 /* bmf_codec.cpp */; };
+		BBF001002600000000000042 /* bmf_core.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BBF001002600000000000007 /* bmf_core.cpp */; };
+		BBF001002600000000000043 /* bmf_emit_json.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BBF001002600000000000008 /* bmf_emit_json.cpp */; };
+		BBF001002600000000000044 /* bmf_emit_mof.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BBF001002600000000000009 /* bmf_emit_mof.cpp */; };
+		BBF001002600000000000045 /* bmf_emit_ast.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BBF00100260000000000000A /* bmf_emit_ast.cpp */; };
 		6F0A987A25343357002F9F65 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F0A987925343357002F9F65 /* AppDelegate.swift */; };
 		6F0A987E25343359002F9F65 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6F0A987D25343359002F9F65 /* Assets.xcassets */; };
 		6F0A988125343359002F9F65 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 6F0A987F25343359002F9F65 /* Main.storyboard */; };
@@ -53,6 +57,8 @@
 		6F48676324A293A0003AD4CA /* IdeaWMI.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6F48676124A293A0003AD4CA /* IdeaWMI.cpp */; };
 		6F48676424A293A0003AD4CA /* IdeaWMI.hpp in Headers */ = {isa = PBXBuildFile; fileRef = 6F48676224A293A0003AD4CA /* IdeaWMI.hpp */; };
 		6F53F8382564C51F00CC4140 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 6F53F83A2564C51F00CC4140 /* Localizable.strings */; };
+		6F5DA5222FCA58C300346DA2 /* wdg_parser.hpp in Headers */ = {isa = PBXBuildFile; fileRef = 6F5DA5212FCA58C300346DA2 /* wdg_parser.hpp */; };
+		6F5DA5232FCA58C300346DA2 /* wdg_parser.hpp in Headers */ = {isa = PBXBuildFile; fileRef = 6F5DA5212FCA58C300346DA2 /* wdg_parser.hpp */; };
 		6F5FA081290679FB00267678 /* YogaSMCNC.icns in Resources */ = {isa = PBXBuildFile; fileRef = 6F5FA080290679FB00267678 /* YogaSMCNC.icns */; };
 		6F64A28325A7FA7D00070265 /* DYVPC.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6F64A28125A7FA7D00070265 /* DYVPC.cpp */; };
 		6F64A28425A7FA7D00070265 /* DYVPC.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6F64A28125A7FA7D00070265 /* DYVPC.cpp */; };
@@ -221,6 +227,7 @@
 		6F08ACE724746B8B00681A63 /* YogaWMI.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = YogaWMI.hpp; sourceTree = "<group>"; };
 		6F08ACE924746B8B00681A63 /* YogaWMI.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = YogaWMI.cpp; sourceTree = "<group>"; };
 		6F08ACEB24746B8B00681A63 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		6F09A33F2FCA15A40026709F /* bmfdump */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = bmfdump; sourceTree = BUILT_PRODUCTS_DIR; };
 		6F0A987725343357002F9F65 /* YogaSMCNC.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YogaSMCNC.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6F0A987925343357002F9F65 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		6F0A987D25343359002F9F65 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -246,6 +253,8 @@
 		6F48676124A293A0003AD4CA /* IdeaWMI.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = IdeaWMI.cpp; sourceTree = "<group>"; };
 		6F48676224A293A0003AD4CA /* IdeaWMI.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IdeaWMI.hpp; sourceTree = "<group>"; };
 		6F53F8392564C51F00CC4140 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		6F5DA5212FCA58C300346DA2 /* wdg_parser.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = wdg_parser.hpp; sourceTree = "<group>"; };
+		6F5DA5242FCB7E2A00346DA2 /* aml_helpers.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = aml_helpers.hpp; sourceTree = "<group>"; };
 		6F5FA080290679FB00267678 /* YogaSMCNC.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = YogaSMCNC.icns; sourceTree = "<group>"; };
 		6F64A28125A7FA7D00070265 /* DYVPC.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DYVPC.cpp; sourceTree = "<group>"; };
 		6F64A28225A7FA7D00070265 /* DYVPC.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DYVPC.hpp; sourceTree = "<group>"; };
@@ -325,14 +334,19 @@
 		6FCF7F5B2474B89000A82B13 /* common.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = common.h; sourceTree = "<group>"; };
 		6FD082B22537DA1A00491976 /* OSD.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = OSD.framework; path = /System/Library/PrivateFrameworks/OSD.framework; sourceTree = "<absolute>"; };
 		6FD083002537E87400491976 /* YogaSMC-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "YogaSMC-Bridging-Header.h"; sourceTree = "<group>"; };
-		6F5DA5212FCA58C300346DA2 /* wdg_parser.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = wdg_parser.hpp; sourceTree = "<group>"; };
 		6FE3698824F76A5D008B29E4 /* DYTC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DYTC.h; sourceTree = "<group>"; };
+		AAF001002600000000000002 /* bmfdump_main.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = bmfdump_main.cpp; sourceTree = "<group>"; };
 		BBF001002600000000000001 /* bmf_iokit.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = bmf_iokit.hpp; sourceTree = "<group>"; };
 		BBF001002600000000000002 /* bmf_iokit.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = bmf_iokit.cpp; sourceTree = "<group>"; };
 		BBF001002600000000000003 /* bmf_codec.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = include/bmfparser/bmf_codec.hpp; sourceTree = "<group>"; };
 		BBF001002600000000000004 /* bmf_core.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = include/bmfparser/bmf_core.hpp; sourceTree = "<group>"; };
+		BBF001002600000000000005 /* bmf_emit.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = include/bmfparser/bmf_emit.hpp; sourceTree = "<group>"; };
 		BBF001002600000000000006 /* bmf_codec.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = src/bmf_codec.cpp; sourceTree = "<group>"; };
 		BBF001002600000000000007 /* bmf_core.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = src/bmf_core.cpp; sourceTree = "<group>"; };
+		BBF001002600000000000008 /* bmf_emit_json.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = src/bmf_emit_json.cpp; sourceTree = "<group>"; };
+		BBF001002600000000000009 /* bmf_emit_mof.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = src/bmf_emit_mof.cpp; sourceTree = "<group>"; };
+		BBF00100260000000000000A /* bmf_emit_ast.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = src/bmf_emit_ast.cpp; sourceTree = "<group>"; };
+		BBF00100260000000000000B /* json_writer.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = src/json_writer.hpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -416,6 +430,7 @@
 				6F1C708C251473BB007D1DFC /* YogaSMCPane.prefPane */,
 				6F0A987725343357002F9F65 /* YogaSMCNC.app */,
 				6F7D484025344C25004074C7 /* YogaSMCNCHelper.app */,
+				6F09A33F2FCA15A40026709F /* bmfdump */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -431,7 +446,7 @@
 				BBF001002600000000000010 /* bmfparser */,
 				BBF001002600000000000001 /* bmf_iokit.hpp */,
 				BBF001002600000000000002 /* bmf_iokit.cpp */,
-				6F5DA5212FCA58C300346DA2 /* wdg_parser.hpp */,
+				AAF001002600000000000002 /* bmfdump_main.cpp */,
 				6FCF7F5B2474B89000A82B13 /* common.h */,
 				6F96F4D524CD9593005A7686 /* message.h */,
 				6F83587224D0C2B50031512F /* KeyImplementations.hpp */,
@@ -449,6 +464,8 @@
 				6F08ACE924746B8B00681A63 /* YogaWMI.cpp */,
 				6F08ACEB24746B8B00681A63 /* Info.plist */,
 				6F88069724EB575F00ACD6C8 /* Alter-Info.plist */,
+				6F5DA5242FCB7E2A00346DA2 /* aml_helpers.hpp */,
+				6F5DA5212FCA58C300346DA2 /* wdg_parser.hpp */,
 			);
 			path = YogaSMC;
 			sourceTree = "<group>";
@@ -458,8 +475,13 @@
 			children = (
 				BBF001002600000000000003 /* bmf_codec.hpp */,
 				BBF001002600000000000004 /* bmf_core.hpp */,
+				BBF001002600000000000005 /* bmf_emit.hpp */,
 				BBF001002600000000000006 /* bmf_codec.cpp */,
 				BBF001002600000000000007 /* bmf_core.cpp */,
+				BBF001002600000000000008 /* bmf_emit_json.cpp */,
+				BBF001002600000000000009 /* bmf_emit_mof.cpp */,
+				BBF00100260000000000000A /* bmf_emit_ast.cpp */,
+				BBF00100260000000000000B /* json_writer.hpp */,
 			);
 			path = bmfparser;
 			sourceTree = "<group>";
@@ -646,7 +668,6 @@
 				BBF001002600000000000021 /* bmf_iokit.hpp in Headers */,
 				BBF001002600000000000022 /* bmf_codec.hpp in Headers */,
 				BBF001002600000000000023 /* bmf_core.hpp in Headers */,
-				6F5DA5222FCA58C300346DA2 /* wdg_parser.hpp in Headers */,
 				6FCF7F5C2474B89000A82B13 /* common.h in Headers */,
 				6F08ACE824746B8B00681A63 /* YogaWMI.hpp in Headers */,
 				6F6CEDA524BC14C2004D553F /* ThinkVPC.hpp in Headers */,
@@ -658,6 +679,7 @@
 				6F77A23924F4FE59007A127B /* IdeaSMC.hpp in Headers */,
 				6F7B5D0024FBC3CC00AA80FF /* ThinkSMC.hpp in Headers */,
 				6F83587424D0C2B50031512F /* KeyImplementations.hpp in Headers */,
+				6F5DA5222FCA58C300346DA2 /* wdg_parser.hpp in Headers */,
 				6F9553BB24BA515B00215EBB /* IdeaVPC.hpp in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -676,12 +698,12 @@
 				BBF001002600000000000031 /* bmf_iokit.hpp in Headers */,
 				BBF001002600000000000032 /* bmf_codec.hpp in Headers */,
 				BBF001002600000000000033 /* bmf_core.hpp in Headers */,
-				6F5DA5232FCA58C300346DA2 /* wdg_parser.hpp in Headers */,
 				6F64A28625A7FA7D00070265 /* DYVPC.hpp in Headers */,
 				6F88067C24EB575F00ACD6C8 /* common.h in Headers */,
 				6F88067E24EB575F00ACD6C8 /* YogaWMI.hpp in Headers */,
 				6F88067F24EB575F00ACD6C8 /* ThinkVPC.hpp in Headers */,
 				6F88068124EB575F00ACD6C8 /* IdeaWMI.hpp in Headers */,
+				6F5DA5232FCA58C300346DA2 /* wdg_parser.hpp in Headers */,
 				6F88068324EB575F00ACD6C8 /* IdeaVPC.hpp in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -727,6 +749,23 @@
 			productName = YogaSMC;
 			productReference = 6F08ACE424746B8B00681A63 /* YogaSMC.kext */;
 			productType = "com.apple.product-type.kernel-extension";
+		};
+		6F09A33E2FCA15A40026709F /* bmfdump */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6F09A3432FCA15A40026709F /* Build configuration list for PBXNativeTarget "bmfdump" */;
+			buildPhases = (
+				6F09A33B2FCA15A40026709F /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = bmfdump;
+			packageProductDependencies = (
+			);
+			productName = bmfdump;
+			productReference = 6F09A33F2FCA15A40026709F /* bmfdump */;
+			productType = "com.apple.product-type.tool";
 		};
 		6F0A987625343357002F9F65 /* YogaSMCNC */ = {
 			isa = PBXNativeTarget;
@@ -813,6 +852,9 @@
 					6F08ACE324746B8B00681A63 = {
 						CreatedOnToolsVersion = 11.4.1;
 					};
+					6F09A33E2FCA15A40026709F = {
+						CreatedOnToolsVersion = 26.5;
+					};
 					6F0A987625343357002F9F65 = {
 						CreatedOnToolsVersion = 12.0;
 					};
@@ -847,6 +889,7 @@
 				6F1C708B251473BB007D1DFC /* YogaSMCPane */,
 				6F0A987625343357002F9F65 /* YogaSMCNC */,
 				6F7D483F25344C25004074C7 /* YogaSMCNCHelper */,
+				6F09A33E2FCA15A40026709F /* bmfdump */,
 			);
 		};
 /* End PBXProject section */
@@ -963,6 +1006,19 @@
 				6FCF7F5A2474B74800A82B13 /* WMI.cpp in Sources */,
 				6F96A30C24B93D25006562EC /* YogaVPC.cpp in Sources */,
 				6F87BF8024D26A5D00D64375 /* YogaSMC.cpp in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6F09A33B2FCA15A40026709F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BBF001002600000000000041 /* bmf_codec.cpp in Sources */,
+				BBF001002600000000000042 /* bmf_core.cpp in Sources */,
+				BBF001002600000000000043 /* bmf_emit_json.cpp in Sources */,
+				BBF001002600000000000044 /* bmf_emit_mof.cpp in Sources */,
+				BBF001002600000000000045 /* bmf_emit_ast.cpp in Sources */,
+				6F09A34A2FCA162F0026709F /* bmfdump_main.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1280,6 +1336,51 @@
 			};
 			name = Release;
 		};
+		6F09A3442FCA15A40026709F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
+				ARCHS = "$(ARCHS_STANDARD)";
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"${PROJECT_DIR}/YogaSMC/bmfparser/include",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 10.9;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+			};
+			name = Debug;
+		};
+		6F09A3452FCA15A40026709F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
+				ARCHS = "$(ARCHS_STANDARD)";
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"${PROJECT_DIR}/YogaSMC/bmfparser/include",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 10.9;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+			};
+			name = Release;
+		};
 		6F0A988425343359002F9F65 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1517,6 +1618,15 @@
 			buildConfigurations = (
 				6F08ACEF24746B8B00681A63 /* Debug */,
 				6F08ACF024746B8B00681A63 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6F09A3432FCA15A40026709F /* Build configuration list for PBXNativeTarget "bmfdump" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6F09A3442FCA15A40026709F /* Debug */,
+				6F09A3452FCA15A40026709F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
