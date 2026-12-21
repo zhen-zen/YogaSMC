@@ -6,9 +6,9 @@ name: CI
 # events but only for the master branch
 on:
   push:
-    branches: [ master ]
+    branches: [ master, main ]
   pull_request:
-    branches: [ master ]
+    branches: [ master, main ]
 
   workflow_dispatch:
 
@@ -17,7 +17,7 @@ jobs:
   # This workflow contains a single job called "build"
   build:
     # The type of runner that the job will run on
-    runs-on: macos-latest
+    runs-on: macos-15-intel
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
@@ -30,7 +30,7 @@ jobs:
     - name: Download Lilu / VirtualSMC SDK (script from hieplpvip/AsusSMC (Acidanthera/Lilu))
       run: src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/hieplpvip/AsusSMC/master/Scripts/bootstrap.sh) && eval "$src" || exit 1
     - name: Xcodebuild Debug
-      uses: sersoft-gmbh/xcodebuild-action@v3.2.0
+      uses: sersoft-gmbh/xcodebuild-action@v4
       with:
         project: YogaSMC.xcodeproj
         # scheme: # optional
@@ -40,7 +40,7 @@ jobs:
         target: BuildAll
         action: build
     - name: Xcodebuild Release
-      uses: sersoft-gmbh/xcodebuild-action@v3.2.0
+      uses: sersoft-gmbh/xcodebuild-action@v4
       with:
         project: YogaSMC.xcodeproj
         # destination: # optional
@@ -103,7 +103,7 @@ jobs:
           build/Release/*.dSYM
           build/Release/LICENSE
   analyze:
-    runs-on: macos-12
+    runs-on: macos-15-intel
     steps:
     - uses: actions/checkout@v4
       with:
@@ -112,15 +112,20 @@ jobs:
       run: git clone --depth 1 https://github.com/acidanthera/MacKernelSDK.git
     - name: Download Lilu / VirtualSMC SDK (script from hieplpvip/AsusSMC (Acidanthera/Lilu))
       run: src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/hieplpvip/AsusSMC/master/Scripts/bootstrap.sh) && eval "$src" || exit 1
+    - name: Install libarclite_macosx.a for legacy deployment targets
+      run: |
+        ARC_DIR="$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib/arc"
+        sudo mkdir -p "$ARC_DIR"
+        sudo /usr/bin/curl -Lfs -o "$ARC_DIR/libarclite_macosx.a" https://raw.githubusercontent.com/kamyarelyasi/Libarclite-Files/main/libarclite_macosx.a
     - name: Xcodebuild Debug Analyze
-      uses: sersoft-gmbh/xcodebuild-action@v3.2.0
+      uses: sersoft-gmbh/xcodebuild-action@v4
       with:
         project: YogaSMC.xcodeproj
         configuration: Debug
         target: BuildAll
         action: analyze
     - name: Xcodebuild Release Analyze
-      uses: sersoft-gmbh/xcodebuild-action@v3.2.0
+      uses: sersoft-gmbh/xcodebuild-action@v4
       with:
         project: YogaSMC.xcodeproj
         configuration: Release
@@ -145,7 +150,7 @@ jobs:
     - name: Upload debug kext
       uses: actions/upload-artifact@v4
       with:
-        name: YogaSMC-Debug-12
+        name: YogaSMC-Debug-legacy
         path: |
           build/Debug/*.kext
           build/Debug/LICENSE
@@ -153,7 +158,7 @@ jobs:
     - name: Upload release kext
       uses: actions/upload-artifact@v4
       with:
-        name: YogaSMC-Release-12
+        name: YogaSMC-Release-legacy
         path: |
           build/Release/*.kext
           build/Release/LICENSE
@@ -161,22 +166,22 @@ jobs:
     - name: Create DMG image
       run: |
         brew install create-dmg
-        create-dmg --no-internet-enable --sandbox-safe --window-size 450 450 build/YogaSMC-App-Debug-12.dmg build/Debug-App/
-        create-dmg --no-internet-enable --sandbox-safe --window-size 450 450 build/YogaSMC-App-Release-12.dmg build/Release-App/
+        create-dmg --no-internet-enable --sandbox-safe --window-size 450 450 build/YogaSMC-App-Debug-legacy.dmg build/Debug-App/
+        create-dmg --no-internet-enable --sandbox-safe --window-size 450 450 build/YogaSMC-App-Release-legacy.dmg build/Release-App/
     - name: Upload debug app
       uses: actions/upload-artifact@v4
       with:
-        name: YogaSMC-App-Debug-12
-        path: build/YogaSMC-App-Debug-12.dmg
+        name: YogaSMC-App-Debug-legacy
+        path: build/YogaSMC-App-Debug-legacy.dmg
     - name: Upload release app
       uses: actions/upload-artifact@v4
       with:
-        name: YogaSMC-App-Release-12
-        path: build/YogaSMC-App-Release-12.dmg
+        name: YogaSMC-App-Release-legacy
+        path: build/YogaSMC-App-Release-legacy.dmg
     - name: Upload release dSYM
       uses: actions/upload-artifact@v4
       with:
-        name: YogaSMC-Release-dSYM-12
+        name: YogaSMC-Release-dSYM-legacy
         path: |
           build/Release/*.dSYM
           build/Release/LICENSE
