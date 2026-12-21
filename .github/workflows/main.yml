@@ -112,6 +112,11 @@ jobs:
       run: git clone --depth 1 https://github.com/acidanthera/MacKernelSDK.git
     - name: Download Lilu / VirtualSMC SDK (script from hieplpvip/AsusSMC (Acidanthera/Lilu))
       run: src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/hieplpvip/AsusSMC/master/Scripts/bootstrap.sh) && eval "$src" || exit 1
+    - name: Install libarclite_macosx.a for legacy deployment targets
+      run: |
+        ARC_DIR="$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib/arc"
+        sudo mkdir -p "$ARC_DIR"
+        sudo /usr/bin/curl -Lfs -o "$ARC_DIR/libarclite_macosx.a" https://raw.githubusercontent.com/kamyarelyasi/Libarclite-Files/main/libarclite_macosx.a
     - name: Xcodebuild Debug Analyze
       uses: sersoft-gmbh/xcodebuild-action@v4
       with:
