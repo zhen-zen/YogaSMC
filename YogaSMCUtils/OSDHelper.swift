@@ -277,6 +277,9 @@ func showOSDRaw(_ prompt: String, _ img: NSString? = nil, duration: UInt32 = 100
         return
     }
 
+    if #available(macOS 26, *) {
+        YSMCPrimeOSDProxy(manager)
+    }
     manager.showImage(
         atPath: img ?? defaultImage,
         onDisplayID: CGMainDisplayID(),
