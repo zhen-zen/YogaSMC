@@ -43,6 +43,7 @@
                 <outlet property="vFxKeyRadio" destination="TKw-8Y-61F" id="GaD-1g-5iH"/>
                 <outlet property="vGraphics" destination="sb9-CF-7V3" id="doH-V8-XzT"/>
                 <outlet property="vHideCapsLock" destination="0RV-HA-nag" id="5iK-92-Qn7"/>
+                <outlet property="vUseModernHUD" destination="V7L-yP-cRk" id="3qN-W9-pT7"/>
                 <outlet property="vHideMenubarIcon" destination="E2f-lv-n7y" id="WAb-o1-YJk"/>
                 <outlet property="vMenubarIcon" destination="MLd-yL-06X" id="scx-xB-ii6"/>
                 <outlet property="vMfgDate" destination="q5f-L2-yxr" id="WcY-ib-6kM"/>
@@ -387,6 +388,17 @@
                                             </buttonCell>
                                             <connections>
                                                 <action selector="toggleHideCapsLock:" target="-2" id="KvD-pY-8uS"/>
+                                            </connections>
+                                        </button>
+                                        <button hidden="YES" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="V7L-yP-cRk">
+                                            <rect key="frame" x="15" y="30" width="155" height="18"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                            <buttonCell key="cell" type="check" title="Use Modern HUD" bezelStyle="regularSquare" imagePosition="left" inset="2" id="iYV-T8-Zwe">
+                                                <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                                <font key="font" metaFont="system"/>
+                                            </buttonCell>
+                                            <connections>
+                                                <action selector="toggleModernHUD:" target="-2" id="t4z-Rq-y7q"/>
                                             </connections>
                                         </button>
                                         <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="fWe-h7-yii">
