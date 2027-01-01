@@ -53,9 +53,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var fanTimer: Timer?
 
     @objc func setPerformance() {
-        if (defaults.bool (forKey: "PSCState") == false)
+        let psc = defaults.bool(forKey: "PSCState")
+        guard let value = defaults.object(forKey: "SliderNumber") as? Int,
+              let status = getDictionary("DYTC", conf.service)?["Function Status"] as? NSDictionary,
+              status[psc ? "PSC" : "MMC"] != nil, (0...(psc ? 8 : 2)).contains(value) else { return }
+        if !psc
         {
-            switch defaults.integer (forKey: "SliderNumber"){
+            switch value {
             case 0:
                 _ = sendString("DYTCMode", DYTCCommand[0], conf.service)
             case 1:
@@ -69,7 +73,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         else
         {
-            _ = sendNumber("DYTCPSCMode", (defaults.integer (forKey: "SliderNumber") != 0) ? defaults.integer (forKey: "SliderNumber") : 0xf, conf.service)
+            _ = sendNumber("DYTCPSCMode", value != 0 ? value : 0xf, conf.service)
             print("Setting Performance to, Slider Value: \(defaults.integer (forKey: "SliderNumber")) PSCSupport: \(defaults.bool (forKey: "PSCState"))")
         }
         
@@ -291,7 +295,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, handler: flagsCallBack)
         
         setPerformance()
-        slider.integerValue = defaults.integer(forKey: "SliderNumber")
+        if let value = defaults.object(forKey: "SliderNumber") as? Int { slider.integerValue = value }
     }
 
     func applicationWillTerminate(_ aNotification: Notification) {
@@ -303,6 +307,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // DYTC: - Control
     
     func addDYTCEntries(_ dict: NSDictionary) {
+        guard let status = dict["Function Status"] as? NSDictionary,
+              status["MMC"] != nil || status["PSC"] != nil else { return }
         appMenu.insertItem(NSMenuItem.separator(), at: 4)
 
             let DYTCRevision = "DYTCRevision: \(dict["Revision"] as? NSNumber ?? 0).\(dict["SubRevision"] as? NSNumber ?? 0)"
@@ -317,10 +323,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let psc = NSMenuItem(title: PSCSupport, action: #selector(enablePSC), keyEquivalent: "p")
             print("PSCStateToSetCheck: \(defaults.bool(forKey: "PSCState"))")
             
-            psc.state = defaults.bool(forKey: "PSCState") ? .on : .off
+            psc.isHidden = status["MMC"] == nil || status["PSC"] == nil
+            psc.state = status["PSC"] != nil && (status["MMC"] == nil || defaults.bool(forKey: "PSCState")) ? .on : .off
             appMenu.insertItem(psc, at: 7)
 
-            if defaults.bool(forKey: "PSCState") == false{
+            if psc.state == .off {
                 slider.maxValue = 2
                 slider.minValue = 0
                 slider.numberOfTickMarks = 3
@@ -337,7 +344,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 appMenu.insertItem(item, at: 8)
             
             }
-            if defaults.bool(forKey: "PSCState") == true{
+            if psc.state == .on {
                 slider.maxValue = 8
                 slider.minValue = 0
                 slider.numberOfTickMarks = 9
@@ -355,7 +362,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             
         appMenu.insertItem(withTitle: "Quiet        Balance        Perf" , action: nil, keyEquivalent: "", at: 9)
-        appMenu.insertItem(NSMenuItem.separator(), at: 10)
             
         switch dict["FuncMode"] as? String{
         case "Desk":
@@ -371,6 +377,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func setDYTC(slider: NSSlider) {
         
         os_log("Slider Value: %d", type: .info, slider.integerValue)
+        defaults.set(slider.maxValue == 8, forKey: "PSCState")
         defaults.setValue(slider.integerValue, forKey: "SliderNumber")
         
         setPerformance()
@@ -381,7 +388,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 
         setDYTC(slider: sender)
         
-        let dict = getDictionary("DYTC", self.conf.service)!
+        guard let dict = getDictionary("DYTC", self.conf.service) else { return }
 
         let NewDYTCFunction = "DYTCFunction: \(dict["FuncMode"] as? String ?? "Unknown")"
         print("New DYTCFunction: \(NewDYTCFunction)")
@@ -431,22 +438,19 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         appMenu.insertItem(withTitle: classPrompt, action: nil, keyEquivalent: "", at: 2)
         appMenu.insertItem(withTitle: version, action: nil, keyEquivalent: "", at: 3)
        
-        if let dict = getDictionary("DYTC", conf.service) {
-            let DYTCRevision = "DYTCRevision: \(dict["Revision"] as? NSNumber ?? 0).\(dict["SubRevision"] as? NSNumber ?? 0)"
-            addDYTCEntries(dict)
-        }
-
         let loginPrompt = NSLocalizedString("Start at Login", comment: "")
         let login = NSMenuItem(title: loginPrompt, action: #selector(toggleStartAtLogin), keyEquivalent: "s")
         login.state = defaults.bool(forKey: "StartAtLogin") ? .on : .off
-        appMenu.insertItem(NSMenuItem.separator(), at: 11)
-        appMenu.insertItem(login, at: 12)
+        appMenu.insertItem(NSMenuItem.separator(), at: 4)
+        appMenu.insertItem(login, at: 5)
 
         let prefPrompt = NSLocalizedString("Preferences", comment: "")
         let pref = NSMenuItem(title: prefPrompt, action: #selector(openPrefpane), keyEquivalent: "p")
-        appMenu.insertItem(NSMenuItem.separator(), at: 13)
-        appMenu.insertItem(pref, at: 14)
-        appMenu.insertItem(NSMenuItem.separator(), at: 15)
+        appMenu.insertItem(NSMenuItem.separator(), at: 6)
+        appMenu.insertItem(pref, at: 7)
+        if let dict = getDictionary("DYTC", conf.service) {
+            addDYTCEntries(dict)
+        }
 
     }
 
