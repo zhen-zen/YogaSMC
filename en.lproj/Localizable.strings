@@ -20,6 +20,19 @@
 "Preferences";
 "Start at Login";
 
+// DYTC
+"Quiet";
+"Balance";
+"Performance";
+"Use PSC";
+"Restore profile at launch and wake";
+"DYTC revision: %@";
+"DYTC function: %@";
+"0 (Default)";
+"PSC level: %@";
+"MMC profile: %@";
+" (Lap mode)";
+
 // Event name
 // Idea
 "Special Button";

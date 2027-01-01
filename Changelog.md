@@ -1,5 +1,8 @@
 YogaSMC Changelog
 ============================
+#### Unreleased
+- NC: add DYTC menu controls and optional profile restoration at launch and wake, thx @jozews321
+
 #### v1.5.2
 - YogaVPC: query available DYTC functions
 - YogaVPC: fix updateAll call hierarchy, thx @antoniomcr96

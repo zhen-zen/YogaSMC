@@ -85,6 +85,8 @@ The preference pane provides a graphical user interface for basic information an
 ## YogaSMCNC
 The notification application receives EC events and displays them on OSD. Corresonding actions will also be triggered for function keys. The configuration can be customized at `~/Library/Preferences/org.zhen.YogaSMC.plist` after closing the app.
 
+On supported Lenovo laptops, choose a thermal profile from the menu bar. If both MMC and PSC are available, **Use PSC** switches the slider to levels 0–8. Level 0 restores the firmware default. Enable **Restore profile at launch and wake** to save the current profile and subsequent changes made in this menu. Restoration is off by default.
+
 <img src="YogaSMCNC/DualFan.png" width="301" height="372">
 
 Only a few models support dual fan reading and control, which could be enabled manually via debug prefpane or `SecondThinkFan` in preference plist.
