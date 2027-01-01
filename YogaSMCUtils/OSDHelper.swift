@@ -51,6 +51,17 @@ enum EventImage: String {
     case kAirplaneMode, kAntenna, kMic, kMicOff, kKeyboard, kKeyboardOff, kWifi, kWifiOff
     case kBacklightHigh, kBacklightLow, kBacklightOff, kCapslockOn, kCapslockOff, kDock, kUndock
     case kBluetooth, kCamera, kFunctionKey, kFunctionKeyOff, kFunctionKeyOn, kSecondDisplay, kSleep, kStar
+
+    var path: NSString? {
+        Bundle.main.pathForImageResource(String(rawValue.dropFirst())) as NSString?
+    }
+}
+
+// Read the shared preference for each request so the pane can switch a running YogaSMCNC.
+private let hudDefaults = UserDefaults(suiteName: "org.zhen.YogaSMC")!
+var useModernHUD: Bool {
+    get { hudDefaults.object(forKey: "UseModernHUD") as? Bool ?? true }
+    set { hudDefaults.set(newValue, forKey: "UseModernHUD") }
 }
  
 @available(macOS 26.0, *)
@@ -59,11 +70,11 @@ final class OSDWindowController {
     static let shared = OSDWindowController()
     private var window: NSWindow?
     private var dismissWorkItem: DispatchWorkItem?
-    private var isVisible = false
 
     private init() {}
 
     func show<Content: View>(
+        duration: UInt32,
         width: CGFloat = 260,
         height: CGFloat = 220,
         @ViewBuilder content: () -> Content
@@ -97,7 +108,7 @@ final class OSDWindowController {
         window?.alphaValue = 1
         window?.makeKeyAndOrderFront(nil)
 
-        scheduleAutoDismiss()
+        scheduleAutoDismiss(delay: TimeInterval(duration) / 1000)
     }
     
     // MARK: - Top-right positioning
@@ -119,18 +130,20 @@ final class OSDWindowController {
 
     // MARK: - Auto-dismiss
 
-    private func scheduleAutoDismiss(delay: TimeInterval = 1.5) {
+    private func scheduleAutoDismiss(delay: TimeInterval) {
         dismissWorkItem?.cancel()
 
         let workItem = DispatchWorkItem { [weak self] in
             guard let self else { return }
 
+            self.dismissWorkItem = nil
             NSAnimationContext.runAnimationGroup { ctx in
                 ctx.duration = 0.25
                 self.window?.animator().alphaValue = 0
             } completionHandler: {
-                self.window?.orderOut(nil)
-                self.isVisible = false
+                if self.dismissWorkItem == nil {
+                    self.window?.orderOut(nil)
+                }
             }
         }
 
@@ -224,24 +237,18 @@ struct OSDContentView: View {
 
 
 @available(macOS 26.0, *)
-func osdImage(from event: EventImage) -> NSImage? {
-    let name = String(event.rawValue.dropFirst(1))
-    guard let path = Bundle.main.pathForImageResource(name) else {
-        print("OSD: No image found for:", name)
-        return nil
+private func showModernHUD(_ prompt: String, _ path: NSString?, duration: UInt32) {
+    let image = path.flatMap { NSImage(contentsOfFile: $0 as String) }
+    // The bundled and system glyphs are dark PDFs. Follow the caption color on dark glass.
+    if let path, path.pathExtension == "pdf",
+       path.hasPrefix(defaultImage.deletingLastPathComponent + "/") || isBundledImage(path) {
+        image?.isTemplate = true
     }
-    let image = NSImage(contentsOfFile: path)
-    return image
-}
-
-@available(macOS 26.0, *)
-func showOSDRaw26(_ prompt: String, _ img: EventImage? = nil) {
-    let image = img.flatMap { osdImage(from: $0) }
 
     let osdWidth: CGFloat = 220
     let osdHeight: CGFloat = 64
 
-    OSDWindowController.shared.show {
+    OSDWindowController.shared.show(duration: duration) {
         ZStack {
             // Glass background
             CustomGlassEffectView(
@@ -268,8 +275,20 @@ func showOSDRaw26(_ prompt: String, _ img: EventImage? = nil) {
 }
 
 
-// from https://github.com/alin23/Lunar/blob/master/Lunar/Data/Hotkeys.swift
+private func isBundledImage(_ path: NSString) -> Bool {
+    guard let resources = Bundle.main.resourcePath else { return false }
+    return path.hasPrefix(resources + "/")
+}
+
 func showOSDRaw(_ prompt: String, _ img: NSString? = nil, duration: UInt32 = 1000, priority: UInt32 = 0x1f4) {
+    if !Thread.isMainThread {
+        DispatchQueue.main.async { showOSDRaw(prompt, img, duration: duration, priority: priority) }
+        return
+    }
+    if #available(macOS 26, *), useModernHUD {
+        showModernHUD(prompt, img, duration: duration)
+        return
+    }
     guard let manager = OSDManager.sharedManager() as? OSDManager else {
         if #available(macOS 10.12, *) {
             os_log("OSDManager unavailable", type: .error)
@@ -277,8 +296,18 @@ func showOSDRaw(_ prompt: String, _ img: NSString? = nil, duration: UInt32 = 100
         return
     }
 
+    if #available(macOS 26, *) {
+        YSMCPrimeOSDProxy(manager)
+    }
+    // OSDUIHelper may suppress the caption too if it cannot read bundled artwork.
+    let path: NSString
+    if let img, !img.hasPrefix("/Applications/"), isBundledImage(img) {
+        path = defaultImage
+    } else {
+        path = img ?? defaultImage
+    }
     manager.showImage(
-        atPath: img ?? defaultImage,
+        atPath: path,
         onDisplayID: CGMainDisplayID(),
         priority: priority,
         msecUntilFade: duration,
@@ -287,28 +316,11 @@ func showOSDRaw(_ prompt: String, _ img: NSString? = nil, duration: UInt32 = 100
 
 
 func showOSD(_ prompt: String, _ img: NSString? = nil, duration: UInt32 = 1000, priority: UInt32 = 0x1f4) {
-    
-    if #available(macOS 26.0, *){
-        showOSDRaw26(NSLocalizedString(prompt, comment: "LocalizedString"), nil)
-    }
-    else{
-        showOSDRaw(NSLocalizedString(prompt, comment: "LocalizedString"), img, duration: duration, priority: priority)
-    }
+    showOSDRaw(NSLocalizedString(prompt, comment: "LocalizedString"), img, duration: duration, priority: priority)
 }
 
 func showOSDRes(_ prompt: String, _ image: EventImage, duration: UInt32 = 1000, priority: UInt32 = 0x1f4) {
-    var img: NSString?
-    if let path = Bundle.main.pathForImageResource(String(image.rawValue.dropFirst(1))),
-              path.hasPrefix("/Applications") {
-        img = path as NSString
-    }
-    if #available(macOS 26.0, *){
-        showOSDRaw26(NSLocalizedString(prompt, comment: "LocalizedString"), image)
-    }
-    else{
-        showOSDRaw(NSLocalizedString(prompt, comment: "LocalizedString"), img, duration: duration, priority: priority)
-    }
-    
+    showOSD(prompt, image.path, duration: duration, priority: priority)
 }
 
 func showOSDRes(
@@ -318,30 +330,9 @@ func showOSDRes(
     duration: UInt32 = 1000,
     priority: UInt32 = 0x1f4
 ) {
-    var img: NSString?
-    if let path = Bundle.main.pathForImageResource(String(image.rawValue.dropFirst(1))),
-              path.hasPrefix("/Applications") {
-        img = path as NSString
-    }
-    var alias = prompt
-    if img != nil {
-        alias = NSLocalizedString(prompt, comment: "")
-    }
-    if alias.isEmpty {
-        if #available(macOS 26.0, *){
-            showOSDRaw26(alias, image)
-        }
-        else{
-            showOSDRaw(alias, img, duration: duration, priority: priority)
-
-        }
-    } else {
+    var alias = NSLocalizedString(prompt, comment: "")
+    if !alias.isEmpty {
         alias += " " + NSLocalizedString(status, comment: "")
-        if #available(macOS 26.0, *){
-            showOSDRaw26(alias, image)
-        }
-        else{
-            showOSDRaw(alias, img, duration: duration, priority: priority)
-        }
     }
+    showOSDRaw(alias, image.path, duration: duration, priority: priority)
 }

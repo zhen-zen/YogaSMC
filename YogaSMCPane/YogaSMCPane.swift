@@ -55,6 +55,11 @@ class YogaSMCPane: NSPreferencePane {
         _ = scriptHelper(reloadAS, "Reload YogaSMCNC")
     }
 
+    @IBOutlet weak var vUseModernHUD: NSButton!
+    @IBAction func toggleModernHUD(_ sender: NSButton) {
+        useModernHUD = sender.state == .on
+    }
+
     @IBAction func vClearEvents(_ sender: NSButton) {
         _ = scriptHelper(stopAS, "Stop YogaSMCNC")
         defaults.removeObject(forKey: "Events")
@@ -133,6 +138,11 @@ class YogaSMCPane: NSPreferencePane {
     }
 
     override func willSelect() {
+        if #available(macOS 26, *) {
+            vUseModernHUD.state = useModernHUD ? .on : .off
+            vUseModernHUD.isHidden = false
+        }
+
         guard service != 0, sendBoolean("Update", true, service) else { return }
 
         guard let props = getProperties(service) else {

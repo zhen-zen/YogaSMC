@@ -33,8 +33,7 @@ struct EventDesc {
         if let path = img {
             if path.hasPrefix("/") {
                 self.image = path as NSString
-            } else if let res = Bundle.main.path(forResource: path, ofType: nil),
-                      res.hasPrefix("/Applications") {
+            } else if let res = Bundle.main.path(forResource: path, ofType: nil) {
                 self.image = res as NSString
             } else {
                 if #available(macOS 10.12, *) {
@@ -52,12 +51,7 @@ struct EventDesc {
 
     init(_ name: String, _ image: EventImage, act: EventAction = .nothing, display: Bool = true, opt: String? = nil) {
         self.name = name
-        if let path = Bundle.main.path(forResource: String(image.rawValue.dropFirst(1)), ofType: "pdf"),
-           path.hasPrefix("/Applications") {
-            self.image = path as NSString
-        } else {
-            self.image = nil
-        }
+        self.image = image.path
         self.action = act
         self.display = display
         self.option = opt

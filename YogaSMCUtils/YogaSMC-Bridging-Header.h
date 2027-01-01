@@ -16,6 +16,23 @@
 #import "../YogaSMC/YogaSMCUserClient.h"
 #import "../YogaSMC/YogaVPC/ThinkEvents.h"
 
+@interface OSDManager (YogaSMCProxy)
+- (id)remoteObjectProxyForGraphicType:(long long)type;
+@end
+
+static inline void YSMCPrimeOSDProxy(OSDManager *manager) {
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        if (![manager respondsToSelector:@selector(remoteObjectProxyForGraphicType:)]) return;
+        @try {
+            // The first lookup caches the connection but returns nil. Type 29 is showImageAtPath:.
+            [manager remoteObjectProxyForGraphicType:29];
+        } @catch (NSException *exception) {
+            NSLog(@"OSD proxy initialization failed: %@", exception.name);
+        }
+    });
+}
+
 // from https://github.com/toy/blueutil/blob/master/blueutil.m#L44
 int IOBluetoothPreferencesAvailable();
 
